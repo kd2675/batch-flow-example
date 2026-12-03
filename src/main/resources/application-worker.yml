@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: ${JDBC_URL}
+    username: ${JDBC_USERNAME}
+    password: ${JDBC_PASSWORD}
+    hikari:
+      connection-timeout: 1500
+      maximum-pool-size: 5
+  sql:
+    init:
+      mode: always
+  jdbc:
+    template:
+      query-timeout: 3s
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,db
+batch:
+  worker-id: ${WORKER_ID}

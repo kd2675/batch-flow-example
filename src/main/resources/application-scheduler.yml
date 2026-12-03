@@ -1,0 +1,6 @@
+spring:
+  autoconfigure:
+    exclude: org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+batch:
+  gateway-url: ${GATEWAY_URL:http://gateway:8080}
+  scheduler-enabled: ${SCHEDULER_ENABLED:true}

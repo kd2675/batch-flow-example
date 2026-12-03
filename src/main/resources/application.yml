@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: batch-flow-example
+  profiles:
+    default: gateway
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+  task:
+    scheduling:
+      pool:
+        size: 2
+      shutdown:
+        await-termination: true
+        await-termination-period: 10s
+server:
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never

@@ -1,0 +1,5 @@
+spring:
+  autoconfigure:
+    exclude: org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+batch:
+  worker-urls: ${WORKER_URLS:http://worker-a:8080,http://worker-b:8080}

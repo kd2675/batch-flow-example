@@ -1,0 +1,41 @@
+name: Verify batch flow
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SCHEDULER_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Build and test
+        run: ./gradlew --no-daemon build
+      - name: Validate Compose
+        run: docker compose config --quiet
+      - name: Start the demo
+        run: docker compose up -d --build --wait --wait-timeout 180
+      - name: Verify the API and worker failure scenarios
+        run: python3 scripts/smoke.py --failure-lab
+      - name: Print demo logs on failure
+        if: failure()
+        run: |
+          docker compose ps --all
+          docker compose logs --no-color --tail 120 gateway scheduler worker-a worker-b
+      - name: Remove the CI demo and its test data
+        if: always()
+        run: docker compose down --volumes

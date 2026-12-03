@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS batch_run (
+    run_id CHAR(36) NOT NULL PRIMARY KEY,
+    job VARCHAR(32) NOT NULL,
+    scheduled_at BIGINT NOT NULL,
+    work_seconds INT NOT NULL,
+    outcome VARCHAR(16) NOT NULL,
+    state VARCHAR(16) NOT NULL,
+    accepted_by VARCHAR(64) NOT NULL,
+    accepted_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    claimed_by VARCHAR(64),
+    claim_token CHAR(36),
+    started_at TIMESTAMP(3),
+    lease_until TIMESTAMP(3),
+    finished_at TIMESTAMP(3),
+    result VARCHAR(512),
+    error_code VARCHAR(64),
+    CONSTRAINT unique_job_slot UNIQUE (job, scheduled_at),
+    KEY batch_queue (state, accepted_at, run_id),
+    KEY batch_lease (state, lease_until)
+) ENGINE=InnoDB;
